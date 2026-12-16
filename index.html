@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Strength Analyzer</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Arial, sans-serif;
+  background: #081120;
+  color: #fff;
+}
+
+.card {
+  width: 100%;
+  max-width: 480px;
+  padding: 30px;
+  background: #111d32;
+  border: 1px solid #293c59;
+  border-radius: 20px;
+  box-shadow: 0 15px 40px #0005;
+}
+
+.badge {
+  color: #60a5fa;
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+h1 {
+  font-size: 28px;
+  margin: 18px 0;
+}
+
+p {
+  color: #a7b5ca;
+  line-height: 1.6;
+}
+
+label {
+  display: block;
+  margin: 25px 0 10px;
+}
+
+.input {
+  display: flex;
+  background: #080e1c;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+input {
+  width: 100%;
+  min-width: 0;
+  padding: 14px;
+  color: white;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+button {
+  border: none;
+  padding: 12px;
+  color: #60a5fa;
+  background: transparent;
+  cursor: pointer;
+}
+
+.track {
+  height: 8px;
+  margin-top: 20px;
+  background: #334155;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+#bar {
+  height: 100%;
+  width: 0%;
+  transition: .3s;
+}
+
+#status {
+  margin: 18px 0;
+  font-size: 18px;
+}
+
+.checklist {
+  background: #091426;
+  padding: 15px;
+  border-radius: 12px;
+}
+
+.checklist div {
+  margin: 12px 0;
+  color: #94a3b8;
+}
+
+#suggestion {
+  color: #60a5fa;
+  font-size: 14px;
+}
+
+footer {
+  text-align: center;
+  font-size: 12px;
+  margin-top: 25px;
+  color: #64748b;
+}
+
+@media(max-width:400px) {
+  .card {
+    padding: 22px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<div class="badge">CYBER SECURITY TOOL</div>
+
+<h1>Password Strength Analyzer</h1>
+
+<p>Check the strength of your password instantly.</p>
+
+<label for="password">Enter a demo password</label>
+
+<div class="input">
+<input id="password" type="password"
+placeholder="Enter password" autocomplete="off">
+<button id="toggle" type="button">Show</button>
+</div>
+
+<div class="track">
+<div id="bar"></div>
+</div>
+
+<h3 id="status">Strength: Not checked</h3>
+
+<div class="checklist">
+<div id="length">○ At least 12 characters</div>
+<div id="upper">○ Uppercase letter</div>
+<div id="lower">○ Lowercase letter</div>
+<div id="number">○ Number</div>
+<div id="special">○ Special character</div>
+</div>
+
+<p id="suggestion">Enter a password to begin analysis.</p>
+
+<footer>🔒 Password is analyzed locally in your browser.</footer>
+
+</div>
+
+<script>
+const input = document.getElementById("password");
+const bar = document.getElementById("bar");
+const status = document.getElementById("status");
+const suggestion = document.getElementById("suggestion");
+
+const rules = [
+  ["length", p => p.length >= 12, "At least 12 characters"],
+  ["upper", p => /[A-Z]/.test(p), "Uppercase letter"],
+  ["lower", p => /[a-z]/.test(p), "Lowercase letter"],
+  ["number", p => /[0-9]/.test(p), "Number"],
+  ["special", p => /[^A-Za-z0-9]/.test(p), "Special character"]
+];
+
+input.addEventListener("input", function() {
+  const p = input.value;
+  let score = 0;
+
+  rules.forEach(([id, test, text]) => {
+    const passed = test(p);
+    if (passed) score++;
+
+    document.getElementById(id).textContent =
+      (passed ? "✓ " : "○ ") + text;
+
+    document.getElementById(id).style.color =
+      passed ? "#4ade80" : "#94a3b8";
+  });
+
+  if (!p) {
+    status.textContent = "Strength: Not checked";
+    suggestion.textContent =
+      "Enter a password to begin analysis.";
+    bar.style.width = "0%";
+    return;
+  }
+
+  let level, color;
+
+  if (score <= 2) {
+    level = "Weak";
+    color = "#ef4444";
+    suggestion.textContent =
+      "Use more characters and mix different character types.";
+  } else if (score <= 4) {
+    level = "Medium";
+    color = "#f59e0b";
+    suggestion.textContent =
+      "Meet the remaining requirements and use a longer password.";
+  } else {
+    level = "Strong pattern";
+    color = "#22c55e";
+    suggestion.textContent =
+      "All basic checks passed. Avoid reused or predictable passwords.";
+  }
+
+  status.textContent = "Strength: " + level;
+  status.style.color = color;
+  bar.style.width = (score * 20) + "%";
+  bar.style.background = color;
+});
+
+document.getElementById("toggle").onclick = function() {
+  const hidden = input.type === "password";
+  input.type = hidden ? "text" : "password";
+  this.textContent = hidden ? "Hide" : "Show";
+};
+</script>
+
+</body>
+  </html>
